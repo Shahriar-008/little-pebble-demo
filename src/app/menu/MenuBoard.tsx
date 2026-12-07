@@ -3,11 +3,12 @@
 import Image from "next/image";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { MagnifyingGlass, Leaf, SlidersHorizontal, ArrowsLeftRight } from "@phosphor-icons/react";
-import { LOCATIONS, MENU, MENU_CATEGORIES, type LocationSlug, type MenuCategory, type MenuItem } from "@/lib/data";
+import { MagnifyingGlass, Leaf, SlidersHorizontal, ArrowsLeftRight, MapPin } from "@phosphor-icons/react";
+import { LOCATIONS, MENU, MENU_CATEGORIES, locationOptions, type LocationSlug, type MenuCategory, type MenuItem } from "@/lib/data";
 import { money } from "@/lib/calc";
 import { useCart } from "@/components/CartContext";
 import { AddButton } from "@/components/ui";
+import { SelectMenu } from "@/components/SelectMenu";
 import { OpenBadge } from "@/components/OpenBadge";
 import { SILK_EASE, StaggerGrid, StaggerItem } from "@/components/MotionPrimitives";
 
@@ -44,16 +45,16 @@ export function MenuBoard() {
     <div className="mx-auto max-w-7xl px-5 pb-24 md:px-8">
       <div className="sticky top-16 z-20 -mx-5 space-y-3 border-b border-line bg-canvas/90 px-5 py-3 backdrop-blur-md md:top-20 md:-mx-8 md:px-8">
         <div className="flex items-center gap-2">
-          <label className="shrink-0">
-            <span className="sr-only">Cafe</span>
-            <select
+          <div className="shrink-0">
+            <SelectMenu
+              variant="pill"
               value={settings.location}
-              onChange={(e) => setSettings({ location: e.target.value as LocationSlug })}
-              className="h-11 rounded-full border border-line bg-white px-3 text-sm font-medium md:h-10"
-            >
-              {LOCATIONS.map((l) => <option key={l.slug} value={l.slug}>{l.short}</option>)}
-            </select>
-          </label>
+              onChange={(v) => setSettings({ location: v as LocationSlug })}
+              options={locationOptions}
+              icon={<MapPin size={16} weight="light" />}
+              ariaLabel="Cafe"
+            />
+          </div>
           <span className="hidden shrink-0 sm:block"><OpenBadge hours={loc.hours} /></span>
           <label className="relative ml-auto min-w-0 flex-1 sm:max-w-64">
             <span className="sr-only">Search the menu</span>

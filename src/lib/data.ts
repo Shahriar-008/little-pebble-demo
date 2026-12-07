@@ -51,6 +51,7 @@ export type WeekHours = [string, string][];
 export type Location = {
   slug: LocationSlug;
   name: string;
+  label: string;
   short: string;
   street: string;
   postal: string;
@@ -71,6 +72,7 @@ export const LOCATIONS: Location[] = [
   {
     slug: "baldwin-village",
     name: "Little Pebbles Baldwin Village",
+    label: "Baldwin Village",
     short: "Baldwin Village",
     street: "160 Baldwin St",
     postal: "M5T 3K7",
@@ -91,6 +93,7 @@ export const LOCATIONS: Location[] = [
   {
     slug: "college-street",
     name: "Little Pebbles Board Games Cafe",
+    label: "Board Games Cafe",
     short: "540 College St.",
     street: "540 College St",
     postal: "M6G 1A6",
@@ -119,6 +122,7 @@ export const LOCATIONS: Location[] = [
   {
     slug: "augusta-bagels",
     name: "Little Pebbles Bagels Kensington",
+    label: "Kensington Bagels",
     short: "240 Augusta Ave.",
     street: "240 Augusta Ave",
     postal: "M5T 2L7",
@@ -139,6 +143,7 @@ export const LOCATIONS: Location[] = [
 ];
 
 export const locationBySlug = (slug: string) => LOCATIONS.find((l) => l.slug === slug);
+export const locationOptions = LOCATIONS.map((l) => ({ value: l.slug, label: l.label, sublabel: `${l.street} · ${l.postal}` }));
 
 /* ---------- Daily cafe menu (same-day) ---------- */
 

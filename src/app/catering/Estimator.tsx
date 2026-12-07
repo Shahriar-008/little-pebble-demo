@@ -1,16 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { CATERING, LOCATIONS } from "@/lib/data";
+import { MapPin } from "@phosphor-icons/react";
+import { CATERING, LOCATIONS, locationOptions } from "@/lib/data";
 import { money, HST } from "@/lib/calc";
 import { Field } from "@/components/CartContext";
 import { useIsoDateIn } from "@/components/OpenBadge";
 import { Receipt, nextCode } from "@/components/ui";
+import { SelectMenu } from "@/components/SelectMenu";
 import { AnimatedNumber } from "@/components/MotionPrimitives";
 
 export function Estimator() {
   const [pkg, setPkg] = useState<string>(CATERING[0].id);
   const [guests, setGuests] = useState(40);
+  const [locSlug, setLocSlug] = useState<string>(LOCATIONS[0].slug);
   const [sent, setSent] = useState<{ code: string; date: string; cafe: string } | null>(null);
   const p = CATERING.find((c) => c.id === pkg)!;
   const sub = p.perPerson * guests;
@@ -34,7 +37,8 @@ export function Estimator() {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
         const date = new Date(`${f.get("date")}T12:00:00`).toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric" });
-        setSent({ code: nextCode(), date, cafe: String(f.get("loc")) });
+        const cafe = LOCATIONS.find((l) => l.slug === f.get("loc"))?.label ?? String(f.get("loc"));
+        setSent({ code: nextCode(), date, cafe });
       }}
       className="grid gap-10 lg:grid-cols-[1.4fr_1fr]"
     >
@@ -61,12 +65,19 @@ export function Estimator() {
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Event date" name="date" type="date" min={minDate} required />
-            <label className="block text-sm">
-              <span className="mb-1.5 block font-medium">Prepared by</span>
-              <select name="loc" className="min-h-11 w-full rounded-xl border border-line bg-white px-3 py-2.5">
-                {LOCATIONS.map((l) => <option key={l.slug}>{l.short}</option>)}
-              </select>
-            </label>
+            <div className="text-sm">
+              <label htmlFor="catering-loc" className="mb-1.5 block font-medium">Prepared by</label>
+              <SelectMenu
+                id="catering-loc"
+                name="loc"
+                variant="field"
+                value={locSlug}
+                onChange={setLocSlug}
+                options={locationOptions}
+                icon={<MapPin size={16} weight="light" />}
+                ariaLabel="Prepared by"
+              />
+            </div>
             <Field label="Name" name="name" autoComplete="name" required />
             <Field label="Work email" name="email" type="email" autoComplete="email" required />
           </div>

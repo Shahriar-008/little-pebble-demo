@@ -3,11 +3,12 @@
 import Image from "next/image";
 import { useState } from "react";
 import { motion } from "motion/react";
-import { Check, Gift } from "@phosphor-icons/react";
-import { GIFT_CARD, LOCATIONS, MENU, MENU_CATEGORIES, PREORDER, type LocationSlug, type PreorderItem } from "@/lib/data";
+import { Check, Gift, MapPin } from "@phosphor-icons/react";
+import { GIFT_CARD, LOCATIONS, MENU, MENU_CATEGORIES, PREORDER, locationOptions, type LocationSlug, type PreorderItem } from "@/lib/data";
 import { money, fmtTime, INSCRIPTION_FEE } from "@/lib/calc";
 import { useCart } from "@/components/CartContext";
 import { Mat, TextLink, useAdded } from "@/components/ui";
+import { SelectMenu } from "@/components/SelectMenu";
 import { MenuSection } from "@/app/menu/MenuBoard";
 import { SPRING } from "@/components/MotionPrimitives";
 
@@ -177,11 +178,17 @@ export function OrderHub() {
       <p className="mt-3 text-sm text-muted">{VIEWS.find((x) => x.v === view)!.note}</p>
 
       {view !== "gift" && (
-        <div className="mt-5 flex flex-wrap items-center gap-3 text-sm">
+        <div className="relative z-30 mt-5 flex flex-wrap items-center gap-3 text-sm">
           <label htmlFor="order-loc" className="font-medium">{view === "preorder" ? "Pickup cafe" : "Ordering from"}</label>
-          <select id="order-loc" value={settings.location} onChange={(e) => setSettings({ location: e.target.value as LocationSlug })} className="min-h-11 rounded-full border border-line bg-white px-4 py-2">
-            {LOCATIONS.map((l) => <option key={l.slug} value={l.slug}>{l.short}, {l.street}</option>)}
-          </select>
+          <SelectMenu
+            id="order-loc"
+            variant="pill"
+            value={settings.location}
+            onChange={(v) => setSettings({ location: v as LocationSlug })}
+            options={locationOptions}
+            icon={<MapPin size={16} weight="light" />}
+            ariaLabel={view === "preorder" ? "Pickup cafe" : "Ordering from"}
+          />
           {view === "preorder" && <span className="text-muted tabular-nums">Pickup {fmtTime("11:00")} to {fmtTime("18:00")} daily at {loc.short}</span>}
           {view === "same-day" && <span className="ml-auto"><TextLink href="/menu">Full menu with filters</TextLink></span>}
         </div>

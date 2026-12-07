@@ -3,11 +3,12 @@
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
-import { Minus, Plus, X, Storefront, Moped, ShoppingBag } from "@phosphor-icons/react";
-import { LOCATIONS, type LocationSlug } from "@/lib/data";
+import { Minus, Plus, X, Storefront, Moped, ShoppingBag, MapPin } from "@phosphor-icons/react";
+import { LOCATIONS, locationOptions, type LocationSlug } from "@/lib/data";
 import { cartTotals, money, fmtTime, pickupError } from "@/lib/calc";
 import { useIsoDateIn } from "./OpenBadge";
 import { Receipt, nextCode } from "./ui";
+import { SelectMenu } from "./SelectMenu";
 import { SILK_EASE } from "./MotionPrimitives";
 
 export type Line = {
@@ -261,14 +262,18 @@ function CartPanel({ close }: { close: () => void }) {
             { v: "delivery", label: <><Moped size={16} weight="light" aria-hidden /> Delivery</> },
           ]}
         />
-        <label className="block text-sm">
-          <span className="mb-1.5 block font-medium">{delivery ? "Delivered from" : "Pickup cafe"}</span>
-          <select value={settings.location} onChange={(e) => setSettings({ location: e.target.value as LocationSlug })} className="min-h-11 w-full rounded-xl border border-line bg-white px-3 py-2.5">
-            {LOCATIONS.map((l) => (
-              <option key={l.slug} value={l.slug}>{l.short}, {l.street}</option>
-            ))}
-          </select>
-        </label>
+        <div className="text-sm">
+          <label htmlFor="cart-loc" className="mb-1.5 block font-medium">{delivery ? "Delivered from" : "Pickup cafe"}</label>
+          <SelectMenu
+            id="cart-loc"
+            variant="field"
+            value={settings.location}
+            onChange={(v) => setSettings({ location: v as LocationSlug })}
+            options={locationOptions}
+            icon={<MapPin size={16} weight="light" />}
+            ariaLabel={delivery ? "Delivered from" : "Pickup cafe"}
+          />
+        </div>
         {pre && (
           <p className="rounded-xl bg-surface px-4 py-3 text-sm text-muted">
             Pre-orders need 24 hours notice. Pickup window {fmtTime("11:00")} to {fmtTime("18:00")} at the cafe you choose.
